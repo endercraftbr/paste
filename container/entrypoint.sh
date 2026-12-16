@@ -83,7 +83,9 @@ shutdown() {
 trap 'shutdown; exit 0' INT TERM
 trap shutdown EXIT
 
-java ${JAVA_OPTS:--XX:MaxRAMPercentage=60.0} -jar /opt/paste/bytebin.jar &
+# /tmp do Wings é noexec: a biblioteca nativa do SQLite precisa ser extraída no volume.
+mkdir -p /home/container/.tmp
+java ${JAVA_OPTS:--XX:MaxRAMPercentage=60.0} -Djava.io.tmpdir=/home/container/.tmp -Dorg.sqlite.tmpdir=/home/container/.tmp -jar /opt/paste/bytebin.jar &
 java_pid=$!
 for _ in $(seq 1 60); do
   curl -fsS http://127.0.0.1:18080/health >/dev/null 2>&1 && break
