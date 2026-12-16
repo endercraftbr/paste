@@ -1,0 +1,25 @@
+{
+  "_comment": "Egg do paste da EnderCraft",
+  "meta": { "version": "PTDL_v2", "update_url": null },
+  "exported_at": "2026-12-16T00:00:00-03:00",
+  "name": "Paste (logs)",
+  "author": "admin@endercraft.com.br",
+  "description": "lucko/paste + bytebin. Leitura pública pelo link, envio somente com chave.",
+  "features": [],
+  "docker_images": { "Paste": "ghcr.io/endercraftbr/paste:latest" },
+  "file_denylist": [],
+  "startup": "/opt/paste/entrypoint.sh",
+  "config": { "files": "{}", "startup": "{\"done\":\"paste pronto\"}", "logs": "{}", "stop": "^C" },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/sh\nmkdir -p /mnt/server\necho pronto\n",
+      "container": "ghcr.io/pterodactyl/installers:alpine",
+      "entrypoint": "sh"
+    }
+  },
+  "variables": [
+    { "name": "Chave de envio", "description": "Exigida no cabecalho X-Paste-Key para enviar logs.", "env_variable": "PASTE_UPLOAD_KEY", "default_value": "", "user_viewable": false, "user_editable": false, "rules": "required|string|min:24|max:128", "field_type": "text" },
+    { "name": "Dias ate apagar", "description": "Validade de cada log.", "env_variable": "PASTE_EXPIRY_DAYS", "default_value": "90", "user_viewable": true, "user_editable": false, "rules": "required|integer|min:1|max:3650", "field_type": "text" },
+    { "name": "Tamanho maximo (MB)", "description": "Tamanho maximo de um envio (comprimido).", "env_variable": "PASTE_MAX_SIZE_MB", "default_value": "20", "user_viewable": true, "user_editable": false, "rules": "required|integer|min:1|max:100", "field_type": "text" }
+  ]
+}
