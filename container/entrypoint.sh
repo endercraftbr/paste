@@ -3,9 +3,14 @@ set -Eeuo pipefail
 cd /home/container
 
 port=${SERVER_PORT:-8080}
+# Chave de envio: variável do egg ou, sem ela, gerada no primeiro início em .upload-key.
 key=${PASTE_UPLOAD_KEY:-}
+if [[ -z "$key" ]]; then
+  [[ -s .upload-key ]] || (umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > .upload-key)
+  key=$(tr -d '\r\n' < .upload-key)
+fi
 [[ "$port" =~ ^[0-9]+$ ]] || { echo 'SERVER_PORT inválida.' >&2; exit 1; }
-[[ "$key" =~ ^[A-Za-z0-9_-]{24,128}$ ]] || { echo 'Defina PASTE_UPLOAD_KEY (24 a 128 caracteres: letras, números, _ ou -).' >&2; exit 1; }
+[[ "$key" =~ ^[A-Za-z0-9_-]{24,128}$ ]] || { echo 'Chave de envio inválida (24 a 128 caracteres: letras, números, _ ou -).' >&2; exit 1; }
 
 # bytebin só escuta localmente; quem expõe é o nginx.
 export BYTEBIN_HTTP_HOST=127.0.0.1
