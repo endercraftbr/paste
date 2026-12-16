@@ -8,9 +8,12 @@ RUN VITE_BYTEBIN_URL=/data/ yarn build
 
 FROM ghcr.io/lucko/bytebin@sha256:11ef6a5ad0e9e0c5fa5281c71ee7a9b75f52665868bd7dc7c6db8c1969b8f96a AS bytebin
 
-FROM eclipse-temurin:25-jre-alpine
-RUN apk add --no-cache nginx bash curl \
-    && adduser -D -h /home/container container
+# Ubuntu (glibc): o SQLite do bytebin não tem biblioteca nativa para Alpine.
+FROM eclipse-temurin:25-jre
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nginx-light curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --home-dir /home/container container
 COPY --from=bytebin /opt/bytebin/bytebin.jar /opt/paste/bytebin.jar
 COPY --from=web /app/dist /opt/paste/web
 COPY --chmod=755 container/entrypoint.sh /opt/paste/entrypoint.sh
