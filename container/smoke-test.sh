@@ -2,7 +2,7 @@
 # Sobe a imagem como o Wings faz (usuário qualquer, raiz somente leitura) e testa as regras.
 set -Eeuo pipefail
 image=$1
-key=smoke-test-key-000000000000
+key=$(printf "a1%.0s" $(seq 1 32))  # 64 caracteres, como a chave gerada
 data=$(mktemp -d); chmod 777 "$data"
 docker run -d --name paste-test --read-only --tmpfs /tmp --user 988:988 \
   -e SERVER_PORT=8080 -e PASTE_UPLOAD_KEY=$key -v "$data:/home/container" -p 127.0.0.1:8080:8080 "$image"

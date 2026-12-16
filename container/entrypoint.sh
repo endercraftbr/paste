@@ -43,6 +43,7 @@ http {
     gzip_min_length 1000;
     gzip_types text/plain text/css application/javascript;
 
+    map_hash_bucket_size 256;
     map \$http_x_paste_key \$paste_authorized { default 0; "${key}" 1; }
     map \$http_cf_connecting_ip \$client_ip { default \$http_cf_connecting_ip; "" \$remote_addr; }
 
